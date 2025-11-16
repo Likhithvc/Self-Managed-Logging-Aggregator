@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'log-aggregator'
+    static_configs:
+      - targets: ['log-aggregator:9090']
+    metrics_path: '/metrics/prometheus'
+  
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

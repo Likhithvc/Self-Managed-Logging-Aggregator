@@ -1,0 +1,132 @@
+application:
+  name: AI-Log-Aggregator
+  version: 1.0.0
+  environment: development
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  workers: 4
+
+database:
+  url: sqlite+aiosqlite:///./data/logs.db
+  pool_size: 10
+  max_overflow: 20
+  echo: false
+
+log_collection:
+  sources:
+    - type: file
+      path: ./logs
+      pattern: "*.log"
+      recursive: true
+    - type: syslog
+      host: localhost
+      port: 514
+    - type: api
+      endpoint: http://localhost:8080/api/logs
+      interval: 10
+  
+  interval: 5
+  max_file_size_mb: 100
+  compression: gzip
+
+processing:
+  queue_size: 10000
+  batch_size: 100
+  worker_threads: 4
+  retry_attempts: 3
+  retry_delay: 5
+  
+  filters:
+    - type: regex
+      pattern: "ERROR|CRITICAL|FATAL"
+    - type: level
+      min_level: INFO
+
+ai_detection:
+  enabled: true
+  model_type: isolation_forest
+  model_path: ./models
+  
+  anomaly_detection:
+    threshold: 0.85
+    contamination: 0.1
+    
+  pattern_recognition:
+    min_confidence: 0.75
+    algorithms:
+      - clustering
+      - sequence_mining
+      - time_series
+      
+  auto_learning:
+    enabled: true
+    update_interval: 3600
+
+metrics:
+  enabled: true
+  collection_interval: 60
+  
+  tracking:
+    latency:
+      enabled: true
+      threshold_ms: 1000
+    completeness:
+      enabled: true
+      threshold: 0.95
+    throughput:
+      enabled: true
+    anomalies:
+      enabled: true
+      
+  prometheus:
+    enabled: true
+    port: 9090
+
+storage:
+  retention_days: 30
+  compression_enabled: true
+  
+  backup:
+    enabled: true
+    interval_hours: 24
+    location: ./backups
+    max_backups: 7
+
+alerts:
+  enabled: true
+  channels:
+    - type: console
+    - type: file
+      path: ./alerts.log
+  
+  rules:
+    - name: high_latency
+      condition: latency > 1000
+      severity: warning
+    - name: low_completeness
+      condition: completeness < 0.95
+      severity: critical
+    - name: anomaly_detected
+      condition: anomaly_score > 0.85
+      severity: warning
+
+# Collector feature flags
+collectors:
+  api_enabled: false
+
+cloud:
+  provider: aws
+  region: us-east-1
+  
+  kubernetes:
+    namespace: default
+    replicas: 3
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi

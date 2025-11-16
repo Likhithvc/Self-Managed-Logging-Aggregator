@@ -1,0 +1,63 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Server (Persistent)",
+			"type": "shell",
+			"command": "C:/Users/likhi/Documents/HiDevs/Project1/.venv/Scripts/python.exe",
+			"args": [
+				"-m",
+				"src.main"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build",
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "Ping Health",
+			"type": "shell",
+			"command": "C:/Users/likhi/Documents/HiDevs/Project1/.venv/Scripts/python.exe",
+			"args": [
+				"-c",
+				"import httpx, json; r = httpx.get('http://127.0.0.1:8000/health', timeout=5); print(json.dumps(r.json(), indent=2))"
+			],
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Check All Endpoints",
+			"type": "shell",
+			"command": "C:/Users/likhi/Documents/HiDevs/Project1/.venv/Scripts/python.exe",
+			"args": [
+				"scripts/check_endpoints.py"
+			],
+			"problemMatcher": [],
+			"group": "test",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Run Server and Check",
+			"type": "shell",
+			"command": "C:/Users/likhi/Documents/HiDevs/Project1/.venv/Scripts/python.exe",
+			"args": [
+				"scripts/run_and_check.py"
+			],
+			"problemMatcher": [],
+			"group": "test",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		}
+	]
+}
